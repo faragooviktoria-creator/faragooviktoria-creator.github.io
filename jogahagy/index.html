@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jóga-hagyományok · kártyák</title>
+<style>
+  :root {
+    --paper: #ffffff;
+    --ink: #111111;
+    --line: #111111;
+    --mute: #6b6b6b;
+    --hair: #d9d9d9;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #ffffff; --ink: #111111; --line: #111111; --mute: #6b6b6b; --hair: #d9d9d9;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.5;
+    padding: var(--safe-top) 0 var(--safe-bottom);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 460px;
+    padding: 28px 22px 32px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  header h1 {
+    font-weight: normal;
+    font-size: 26px;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  header p { margin: 0; color: var(--mute); font-size: 15px; }
+
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 6px 14px;
+    margin: 22px 0 0; padding: 0; list-style: none;
+    font-size: 14px;
+  }
+  .filters button {
+    background: none; border: 0; padding: 4px 0; cursor: pointer;
+    color: var(--mute); font: inherit;
+    border-bottom: 1px solid transparent;
+  }
+  .filters button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+  .progress {
+    margin: 22px 0 0; height: 1px; background: var(--hair); position: relative;
+  }
+  .progress span {
+    position: absolute; left: 0; top: 0; height: 1px; background: var(--ink);
+    transition: width .3s ease;
+  }
+  .count { margin: 8px 0 0; font-size: 13px; color: var(--mute); display: flex; justify-content: space-between; }
+
+  .stage {
+    margin: 18px 0 0;
+    perspective: 1400px;
+    flex: 1;
+    min-height: 330px;
+    position: relative;
+  }
+  .card {
+    position: absolute; inset: 0;
+    border: 1px solid var(--line);
+    transform-style: preserve-3d;
+    transition: transform .45s ease;
+    cursor: pointer;
+  }
+  .card.flipped { transform: rotateX(180deg); }
+  .face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    padding: 22px 22px 20px;
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+  }
+  .face.back { transform: rotateX(180deg); }
+  .face-top { display: flex; align-items: center; gap: 10px; color: var(--mute); font-size: 13px; }
+  .face-top svg { width: 30px; height: 30px; flex: none; }
+  .face h2 {
+    font-weight: normal; font-size: 22px; line-height: 1.3;
+    margin: 22px 0 0;
+  }
+  .face .hint { margin-top: auto; font-size: 13px; color: var(--mute); padding-top: 14px; }
+  .face ul { margin: 14px 0 0; padding-left: 18px; font-size: 16px; }
+  .face ul li { margin-bottom: 8px; }
+  .face p.answer { margin: 14px 0 0; font-size: 16px; }
+  .face.back h2 { font-size: 17px; color: var(--mute); margin-top: 18px; }
+
+  .controls {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+    margin-top: 18px;
+  }
+  .btn {
+    font: inherit; font-size: 15px;
+    background: var(--paper); color: var(--ink);
+    border: 1px solid var(--line);
+    padding: 12px 6px; cursor: pointer;
+    border-radius: 0;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn:disabled:hover { background: var(--paper); color: var(--ink); }
+  .row2 { display: flex; justify-content: center; margin-top: 12px; }
+  .link { background: none; border: 0; font: inherit; font-size: 14px; color: var(--mute); cursor: pointer; padding: 6px; text-decoration: underline; text-underline-offset: 3px; }
+
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card, .progress span { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Jóga-hagyományok</h1>
+    <p>Tanulókártyák az előadás anyagából</p>
+  </header>
+
+  <div class="filters" role="group" aria-label="Témakör">
+    <button data-cat="all" aria-pressed="true">Mind</button>
+    <button data-cat="alap" aria-pressed="false">Alapok</button>
+    <button data-cat="vedak" aria-pressed="false">Védák</button>
+    <button data-cat="irany" aria-pressed="false">Irányzatok</button>
+    <button data-cat="jama" aria-pressed="false">Jama–nijama</button>
+    <button data-cat="bhakti" aria-pressed="false">Bhakti</button>
+    <button data-cat="guru" aria-pressed="false">Guru</button>
+    <button data-cat="vizsga" aria-pressed="false">Vizsga</button>
+  </div>
+
+  <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+  <div class="count"><span id="pos"></span><span id="catName"></span></div>
+
+  <div class="stage">
+    <div class="card" id="card" tabindex="0" role="button" aria-label="Kártya megfordítása">
+      <div class="face front">
+        <div class="face-top"><span id="icoF"></span><span id="catF"></span></div>
+        <h2 id="qText"></h2>
+        <div class="hint">Kattints, vagy nyomj szóközt a válaszhoz</div>
+      </div>
+      <div class="face back">
+        <div class="face-top"><span id="icoB"></span><span id="catB"></span></div>
+        <div id="aText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="prev">Előző</button>
+    <button class="btn" id="flip">Fordítás</button>
+    <button class="btn" id="next">Következő</button>
+  </div>
+  <div class="row2">
+    <button class="link" id="shuffle">Keverés</button>
+  </div>
+</div>
+
+<script>
+const ICONS = {
+  alap: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="2"/></svg>',
+  vedak: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 8c4-2 8-2 12 1 4-3 8-3 12-1v17c-4-2-8-2-12 1-4-3-8-3-12-1z"/><path d="M16 9v17"/></svg>',
+  irany: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5 22a11 11 0 0 1 22 0"/><path d="M9 22a7 7 0 0 1 14 0"/><path d="M13 22a3 3 0 0 1 6 0"/></svg>',
+  jama: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><polygon points="16,4 27,10 27,22 16,28 5,22 5,10"/><line x1="16" y1="4" x2="16" y2="28"/></svg>',
+  bhakti: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M16 26c-6-2-9-8-9-13 3 1 6 4 9 8 3-4 6-7 9-8 0 5-3 11-9 13z"/><path d="M16 26v-8"/></svg>',
+  vizsga: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="7" y="5" width="18" height="22"/><path d="M11 12h10M11 17h10M11 22h6"/></svg>',
+  guru: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 6h8l2 10h-12z"/><path d="M11 16h10"/><path d="M16 16v8"/><path d="M11 24h10"/></svg>'
+};
+const CATS = {
+  alap: "Alapok", vedak: "Védák", irany: "Irányzatok",
+  jama: "Jama–nijama", bhakti: "Bhakti", guru: "Guru", vizsga: "Vizsga"
+};
+
+// Tartalom: az előadás diái alapján. A válasz tömb esetén felsorolás.
+const CARDS = [
+  { c:"alap", q:"Mit jelent a yuj gyök?", a:["összekapcsolódás, egyesülés","rögzítés, járom, megzabolázás"] },
+  { c:"alap", q:"Mi a jóga általános definíciója?", a:["A test, a beszéd és az elme szabályozásán keresztül megismerni: saját önvalónkat, Istent és a kettejük kapcsolatát."] },
+  { c:"alap", q:"Milyen három aspektusa van a jógának?", a:["testi","mentális","transzcendentális (lelki, nem anyagi)"] },
+  { c:"alap", q:"Mi a három alappillér?", a:["tapaḥ: lemondás és vezeklés","svādhyāya: az önvaló tanulmányozása","īśvara-praṇidhāna: odaadás Istennek"] },
+  { c:"alap", q:"Mi a szádhana?", a:["A rendszeres gyakorlat, az eszköz."] },
+  { c:"alap", q:"Mi a szádhja?", a:["Az elérendő cél."] },
+  { c:"alap", q:"Mi a jóga transzcendentális eredménye?", a:["Az igazi önvaló megismerése, az Istennel való szeretetteljes kapcsolat."] },
+
+  { c:"vedak", q:"Mi a karma-kánda?", a:["A rituális, anyagi eredményt adó előírások része. Nem jógafolyamat, a védikus hitet alapozza meg."] },
+  { c:"vedak", q:"Mi a dzsnyána-kánda?", a:["A transzcendentális tudás része: az anyag és a lélek különbségének, Isten létezésének megértése."] },
+  { c:"vedak", q:"Mi az upászana-kánda?", a:["Isten imádatával és szolgálatával foglalkozik. A bhakti-jóga alapja."] },
+  { c:"vedak", q:"Hány fejezetből áll Patandzsali Jóga-szútrája?", a:["Négy:","az elme kontrollja","a célhoz vezető eszközök","a jógával elérhető képességek","a felszabadulás"] },
+
+  { c:"irany", q:"Melyik a négy fő jógahagyomány?", a:["karma-jóga","dzsnyána-jóga","astánga-jóga","bhakti-jóga"] },
+  { c:"irany", q:"Karma-jóga: mi a szádhana, a szádhja és a motiváció?", a:["Szádhana: önzetlen, kötelességből végzett munka.","Szádhja: felszabadulás, illetve bhakti.","Motiváció: kötelességérzet és Isten öröme."] },
+  { c:"irany", q:"Mi a szakáma és a niskáma karma-jóga közötti különbség?", a:["Szakáma: még vannak anyagi vágyak, de részben lemond a tettei gyümölcséről.","Niskáma: nincs más vágya, csak az, hogy önzetlenül cselekedjen."] },
+  { c:"irany", q:"Dzsnyána-jóga: mi az alapelv és mi a cél?", a:["Alapelv: aham brahmāsmi (lélek vagyok, és megértem, hogy minden forrása Isten).","Cél: kiszabadulás, mukti.","Bhakti nélkül a Brahmanba való beleolvadás az eredmény."] },
+  { c:"irany", q:"Hány lépcsőfokból áll az astánga-jóga?", a:["Nyolc:","jama, nijama, ászana, pránájáma, pratjáhára, dhárana, dhjána, szamádhi"] },
+  { c:"irany", q:"Mi a bhakti-jóga szádhja?", a:["Tiszta istenszeretet (prīti) és kapcsolat Bhagavánnal."] },
+
+  { c:"jama", q:"Sorold fel a jama elveket!", a:["ahimszá, szatja, asztéja, brahmacsárja, aparigraha"] },
+  { c:"jama", q:"Sorold fel a nijama elveket!", a:["saucsa, szantósa, tapasz, szvádhjája, ísvara-pranidhána"] },
+  { c:"jama", q:"Mit jelent az ahimszá?", a:["Erőszakmentesség: gondolattal, szóval és tettel sem ártunk élőlénynek."] },
+  { c:"jama", q:"Mit jelent az aparigraha?", a:["Az anyagi gyűjtögetéstől való mentesség: csak a fenntartáshoz szükségeset fogadjuk el."] },
+  { c:"jama", q:"Mit jelent az ísvara-pranidhána?", a:["Az akarat alárendelése Isten akaratának, az eredmény Elé tétele."] },
+  { c:"jama", q:"Mit jelent a szatja?", a:["Igazmondás: a beszédünk és a gondolataink legyenek őszinték, és a valósággal összhangban álljanak."] },
+  { c:"jama", q:"Mit jelent az asztéja?", a:["Nem lopni: nem veszünk el másé, sem anyagi, sem lelki értelemben."] },
+  { c:"jama", q:"Mit jelent a brahmacsárja?", a:["Szexuális önkontroll: a nemi energiánkat mértékkel éljük meg, és a lelki célok szolgálatába állítjuk."] },
+  { c:"jama", q:"Mit jelent a saucsa?", a:["Tisztaság: a testünk és környezetünk tisztaságán túl a gondolatainkra és a szívünkre is ügyelünk."] },
+  { c:"jama", q:"Mit jelent a szantósa?", a:["Megelégedettség: elégedettek vagyunk azzal, amink van, és nem vágyakozunk folyton többre."] },
+  { c:"jama", q:"Mit jelent a tapasz?", a:["Lemondás, vezeklés: önként vállalt fegyelem és a kényelemről való lemondás a lelki cél érdekében."] },
+  { c:"jama", q:"Mit jelent a szvádhjája?", a:["Az önvaló és a szent írások rendszeres tanulmányozása, hogy megértsük önvalónkat és Istent."] },
+
+  { c:"bhakti", q:"Sorold fel a bhakti-jóga kilenc folyamatát!", a:["sravanam, kírtanam, szmaranam, páda-szévanam, arcsanam, vandanam, dászjam, szakhjam, átmanivédanam"] },
+  { c:"bhakti", q:"Mit jelent a szmaranam?", a:["Emlékezés Isten neveire, formájára, tulajdonságaira és tetteire."] },
+  { c:"bhakti", q:"Mit jelent az arcsanam?", a:["A múrti (istenszobor) imádata kellékekkel, külsőleg és meditációban."] },
+  { c:"bhakti", q:"Mit jelent az átmanivédanam?", a:["A teljes önátadás, menedékvétel a Legfelsőbb Személynél."] },
+  { c:"bhakti", q:"Mit jelent a sravanam?", a:["Hallás: Istenről, tetteiről és tanításairól hallgatni."] },
+  { c:"bhakti", q:"Mit jelent a kírtanam?", a:["A szent nevek éneklése, Isten tulajdonságairól való beszélgetés."] },
+  { c:"bhakti", q:"Mit jelent a páda-szévanam?", a:["Elmélyült, aktív szolgálat: szobor nézése, templom körüljárása, szent helyek felkeresése."] },
+  { c:"bhakti", q:"Mit jelent a vandanam?", a:["Imák felajánlása, Isten dicsőítése önzetlen imákkal."] },
+  { c:"bhakti", q:"Mit jelent a dászjam?", a:["Szolgai hangulatban közeledni Istenhez."] },
+  { c:"bhakti", q:"Mit jelent a szakhjam?", a:["Baráti kapcsolat Istennel: Isten az élőlények legjobb barátja."] },
+
+  { c:"guru", q:"Mi a siksá-guru feladata?", a:["Tanít, megismerteti a szentírásokat, elindít az úton. Lehet több is."] },
+  { c:"guru", q:"Mi a dikszá-guru feladata?", a:["Tanít és avatást ad. Általában egy van belőle, életre szóló kapcsolat."] },
+  { c:"guru", q:"Mit mond a Bhagavad-gítá 4.34 a gururól?", a:["Fogadj el egy gurut, tudakozódj tőle alázatosan, és szolgáld őt."] },
+  { c:"guru", q:"Rúpa Gosvámí szerint mit kell uralnia a hiteles tanítónak?", a:["beszédét, elméjét, dühét, nyelvét és gyomrát, valamint nemi késztetéseit"] },
+  {"c": "alap", "q": "Mi a vizsga alapja?", "a": ["Az előadás diái (ppt).", "Gaura Kṛṣṇa dāsa (Dr. Tóth-Soma László): Jóga – tiszta forrásból (2019), 27–54. és 185–197. oldal."]},
+  {"c": "alap", "q": "Milyen képzés és tárgy ez?", "a": ["Vaisnava jógamester BA képzés, 1. évfolyam, BJSZ7-23.", "Oktató: Képes Andrea (Ranginí Déví Dászí)."]},
+  {"c": "alap", "q": "Milyen jelentései vannak a yuj gyöknek?", "a": ["összekapcsolódás, kapcsolat, érintkezés, összeillesztés, egyesülés, együttállás (bolygóké)", "rögzítés, összpontosítás, járom/iga, igába hajtás, megzabolázás"]},
+  {"c": "alap", "q": "Mi a Legfelsőbb Transzcendens három értelmezése?", "a": ["Brahman: személytelen energia", "Paramátmá: mindenki szívében jelenlévő Felsőlélek, az élőlény tetteinek tanúja", "Ísvara – Bhagaván: a Legfelsőbb Személy"]},
+  {"c": "alap", "q": "Mire képes az ember a test, az elme és a beszéd szabályozásával?", "a": ["A lényegtelen (fizikai) dolgok figyelmen kívül hagyására, a lényegesekre (lelki) való odafigyelésre.", "Olyan dolgok érzékelésére is, amelyekre hétköznapi tudatállapotban nem képes."]},
+  {"c": "alap", "q": "Mi a két folyamat három eszköze?", "a": ["Lelki tettek és gondolatok (odaadó szolgálat és meditáció): összekapcsol.", "Szabályozó elvek (életmód és erkölcs): rögzít, szabályoz.", "A test tisztasága és tevékenységei (ászanák, légzőgyakorlatok, a munka jellege): rögzít, szabályoz."]},
+  {"c": "alap", "q": "Mikor beszélhetünk klasszikus értelemben jógáról?", "a": ["Ha az élet célját kereső ember önmegvalósításra törekszik, és transzcendentális tudás, lemondás, vagy Isten iránti odaadás és meditáció (vagy ezek hiteles kombinációja) segítségével rendszeresen halad a nem anyagi cél felé."]},
+  {"c": "alap", "q": "Mi a jógafolyamat összegzése?", "a": ["A testi, mentális és transzcendentális aspektusok révén az élőlény megtanul különbséget tenni a múlandó anyag és az örök lélek között.", "A célok eléréséhez különféle eszközök léteznek, és az eszközök hangsúlya alapján alakultak ki az irányzatok, gyakran eltérő céllal."]},
+  {"c": "alap", "q": "Mi alapján különböztetjük meg a jógairányzatokat?", "a": ["Aszerint, hogy a jógi milyen eszközöket részesít előnyben és milyen hangulatban gyakorol.", "Az elérendő cél is eltérő lehet: Brahman, Ísvara, vagy csak a sziddhik."]},
+  {"c": "vedak", "q": "Mi a karma-kánda célja és eredménye?", "a": ["Célja: a Védák utasításai és a félistenek imádata révén kedvező anyagi helyzet és karma a fizikai világban, ebben és a következő életekben.", "Eredménye: anyagi újjászületés és kedvező karma. Nem jógafolyamat, de a szentírásokba vetett hitet alapozza meg."]},
+  {"c": "vedak", "q": "Mi a dzsnyána-kánda eredménye?", "a": ["Megérteni az anyag és a transzcendens közötti különbséget, és a végső forrás, Isten létezését."]},
+  {"c": "vedak", "q": "Mi az upászana-kánda eredménye?", "a": ["Az anyagi motivációktól mentes, Istennek végzett tiszta odaadó szolgálat és az istenszeretet. A felszabadulás automatikus."]},
+  {"c": "vedak", "q": "Hogyan tekinti az upászana-kánda a félisteneket?", "a": ["Csak Isten megbízott képviselőiként tiszteli őket, nem mint a legfelsőbbet."]},
+  {"c": "irany", "q": "Hogyan sorolható be az astánga-jóga?", "a": ["Patandzsali nyolcfokú rendszere, amely a dzsnyána-jógán belül található."]},
+  {"c": "irany", "q": "Mi a bhakti-jóga definíciója?", "a": ["Az istenszeretet jógája: Isten aktív szolgálatával, transzcendentális meditációval, a szent nevek éneklésével és a Róla szóló tudás segítségével az ember felébreszti szunnyadó szeretetét."]},
+  {"c": "irany", "q": "Mit ad a négy irányzat?", "a": ["Karma-jóga: megtanítja az önzetlen tetteket.", "Dzsnyána-jóga: transzcendentális tudással áldja meg a gyakorlót.", "Astánga-jóga: elvezet az érzékek és az elme szabályozásához.", "Bhakti-jóga: felébreszti a szívben szunnyadó istenszeretetet, ami az önmegvalósítás végső célja."]},
+  {"c": "irany", "q": "Hogyan viszonyulnak a négy irányzat egymáshoz?", "a": ["Ugyanannak az útnak (jóga-létra) különböző fokai és lépcsői, amelyek nem választhatók szét élesen."]},
+  {"c": "irany", "q": "Mi a karma-jóga hatása a kötőerőkre?", "a": ["A magasabb rendű kötőerőbe kerül az ember: a jóság (szattva) minőségébe."]},
+  {"c": "irany", "q": "Mi a lemondás szerepe a karma-jógában?", "a": ["Főeleme a lemondás (vairágja vagy tapasz).", "Fejleszti az önzetlenséget, együttérzést, őszinteséget, egyszerűséget és odaadást.", "Transzcendentális cél nélkül csak karma, jámbor cselekedet, nem karma-jóga."]},
+  {"c": "irany", "q": "Mi biztosítja a fejlődést szakáma és niskáma között?", "a": ["A transzcendentális tudás és az ebből származó lemondás."]},
+  {"c": "irany", "q": "Mi a karma-jóga hajtóereje?", "a": ["Három tényező: tudás (dzsnyána), tettek (karma), lemondás (vairágja).", "A hajtóerő a kötelesség."]},
+  {"c": "irany", "q": "Mit mond a Bhagavad-gítá 4.36–37 a tudás hajójáról?", "a": ["Még a legbűnösebbek is átszelhetik a szenvedések óceánját a transzcendentális tudás hajóján.", "A tudás tüze hamuvá égeti az anyagi cselekedetek visszahatásait (karma), mint a láng a fát."]},
+  {"c": "irany", "q": "Miért elengedhetetlen a transzcendentális tudás?", "a": ["Segít elkülöníteni önmagunkat az anyagi testtől és függetlenedni az anyagi világtól.", "Bhakti nélkül a Brahmanba való beleolvadás az eredmény.", "A motiváció általában az anyagi szenvedésektől való megszabadulás és a felszabadulás."]},
+  {"c": "irany", "q": "Melyik aspektust jelenti a Brahman, a Paramátmá és a Bhagaván?", "a": ["Brahman: a szat aspektus.", "Paramátmá: a szat és csit aspektus.", "Bhagaván: a szat, csit és ánanda aspektus."]},
+  {"c": "irany", "q": "Melyik önmegvalósítási folyamat mire vezet?", "a": ["Csak tudással: Brahman.", "Meditációval: Paramátmá.", "Bhaktival: Bhagaván."]},
+  {"c": "irany", "q": "Tapaḥ, svādhyāya, īśvara-praṇidhāna a karma-jógában?", "a": ["Tapaḥ: a tettek gyümölcseiről való lemondás.", "Svādhyāya: a transzcendentális tudás szükséges ahhoz, hogy jógáról lehessen szó.", "Īśvara-praṇidhāna: van már bizonyos odaadás, de a kötelességérzet motiválja."]},
+  {"c": "irany", "q": "Tapaḥ, svādhyāya, īśvara-praṇidhāna a dzsnyána-jógában?", "a": ["Tapaḥ: kevesebb ragaszkodás, valóban lemondott életet él.", "Svādhyāya: a transzcendentális tudás tanulmányozása és az arról szóló meditáció.", "Īśvara-praṇidhāna: kevesebb odaadás, mint a karma-jógában; csak „elérni” akar."]},
+  {"c": "irany", "q": "Mi az astánga-jóga célja és háttere?", "a": ["Célja: a gúnák (természeti kötőerők) fölé emelkedni, és felébreszteni a lelki vagy Isten-tudatot.", "Háttér: Patandzsali (i. e. 4–3. század), a Jóga-szútra (4 fejezet), védikus alap: Bhagavad-gítá 6. fejezet."]},
+  {"c": "irany", "q": "Mi a jóga-létra?", "a": ["Négy fok: munka (karma-jóga), tudás (dzsnyána-jóga), meditáció (astánga vagy dhjána-jóga), odaadás (bhakti-jóga).", "Alapja a transzcendentális tudás (pl. Bhagavad-gítá); két lába a tudás és a lemondás."]},
+  {"c": "irany", "q": "Mit jelent a jama?", "a": ["Erkölcsi fegyelemmel kapcsolatos szabályok: a megelőző feltételek első lépcsője."]},
+  {"c": "irany", "q": "Mit jelent a nijama?", "a": ["A jógi magatartására vonatkozó irányelvek: a megelőző feltételek második lépcsője."]},
+  {"c": "irany", "q": "Mit jelent az ászana?", "a": ["Olyan ülőhelyzetek és fizikai gyakorlatok, amelyek testi és mentális egyensúlyt adnak.", "Kitartott testhelyzetek, nem tornagyakorlatok; csökkentik a fáradtságot és megnyugtatják az idegeket."]},
+  {"c": "irany", "q": "Mit jelent a pránájáma?", "a": ["A légzés szabályozása: a prána, az életerő felhalmozása és testbeli áramlásának irányítása.", "Kapcsolatot tart a látható test és a finom fizikai test között."]},
+  {"c": "irany", "q": "Mit jelent a pratjáhára?", "a": ["Az érzékek és a figyelem visszavonása: a tudatot a belső önvaló felé fordítjuk."]},
+  {"c": "irany", "q": "Mit jelent a dhárana?", "a": ["A koncentráció: az elme befelé irányítása egy tárgyra, például mantrára, formára vagy energiaközpontra."]},
+  {"c": "irany", "q": "Mit jelent a dhjána?", "a": ["A meditáció: a koncentráció fejlettebb állapota, egyetlen tárgyra való megszakítás nélküli összpontosítás.", "A sziddhik (misztikus képességek) ebben a folyamatban jelennek meg."]},
+  {"c": "irany", "q": "Mit jelent a szamádhi?", "a": ["Lelki elmerülés: az egyéni lélek összekapcsolódik Istennel, de az egyéniség megmarad.", "Az eredeti lelki azonosság (szvarúpa) tiszta megélése."]},
+  {"c": "irany", "q": "Melyek a technikai művek, és mit tartalmaznak?", "a": ["Goraksja-sataka (Gorakhanáth, kb. XII. sz.): 32 ászana.", "Gheranda-szamhitá (Gheranda Muni, XVI–XVII. sz.): 32 ászana.", "Hatha-jóga-pradípiká (Szvátmaráma, XVI–XVII. sz.): 15 ászana.", "Siva-szamhitá (XVIII. sz. körül): 84 ászanát említ, négyet nevez meg, egyet ír le.", "Jóga-karunta (1916–1924): elveszett."]},
+  {"c": "irany", "q": "Ki írt magyarázatot a Jóga-szútrára?", "a": ["Vjásza (Jóga-bhászja), Vácsaszpati-misra (Tattva-vaisáradí), Bhódzsa Rádzsa, Vidzsnyábhiksu.", "Ezek a védikus irodalom, főleg az upanisadok tudása szellemében magyarázzák a Jóga-szútrát."]},
+  {"c": "bhakti", "q": "Mi a kírtanam alaphangulata?", "a": ["Legyünk alázatosabbak a fűszálnál, türelmesek, mint a fa, és tiszteljünk mindenkit anélkül, hogy megbecsülést várnánk."]},
+  {"c": "bhakti", "q": "Milyen kellékek tartoznak az arcsanamhoz?", "a": ["Füstölő, mécses, virág, illatos olaj, étel, víz, szantálfapép stb.", "A lelki tanítómester avat be a folyamatba."]},
+  {"c": "bhakti", "q": "Mit jelent a Jóga-szútra 2.45 (ísvara-pranidhána) a bhakti szempontjából?", "a": ["Patandzsali szerint a teljes odaadás, nem csupán a testtel való leborulás (az csak szimbólum)."]},
+  {"c": "bhakti", "q": "Mit mond a Bhagavad-gítá 6.47 a legkiválóbb jógiról?", "a": ["Aki hittel mindig Istenre gondol és szeretetteljesen szolgálja Őt, az legmeghittebben egyesül Vele, és minden jógi közül ő a legkiválóbb."]},
+  {"c": "bhakti", "q": "Mi a szakhjam halványuló attitűdje?", "a": ["A tiszteletteljes attitűd halványodik, a félelemmel teli pedig eltűnik."]},
+  {"c": "guru", "q": "Mi a tanítványi láncolat?", "a": ["A hiteles guru tudásának generációról generációra való, hiteles átadása; erejét, tisztaságát és hitelességét ez adja."]},
+  {"c": "guru", "q": "Mi jellemzi a hiteles lelki tanítómestert?", "a": ["Maga is tanítvány: szigorúan követi saját mesterét és a szentírásokat.", "Birtokában van a lelki tudásnak, és irigység nélkül adja tovább az őszinte tanítványoknak.", "Betartja a szentírások és a jógahagyomány előírásait."]},
+  {"c": "guru", "q": "Mit jelent a Bhagavad-gítá 4.34 kulcsa?", "a": ["Először lehet, hogy csak szívben fogadod el a gurut.", "Megpróbálod megismerni az igazságot, alázatosan tudakozódsz tőle, és szolgálod őt: tanításai követésével, ha lehet, fizikailag is.", "Eredmény: nem esel többé illúzióba, és látod, hogy minden élőlény a Legfelsőbb része."]},
+  {"c": "guru", "q": "Rúpa Gosvámí: mit szabályoz a beszéd késztetésében?", "a": ["Kizárólag lelki témákról beszél."]},
+  {"c": "guru", "q": "Rúpa Gosvámí: mit szabályoz az elme ösztönzésében?", "a": ["Tudatát Istenre és az Ő szolgálatára rögzíti."]},
+  {"c": "guru", "q": "Rúpa Gosvámí: hogyan kezeli a dühöt?", "a": ["Saját védelmében sohasem dühös, de nyíltan rosszallja a lelki értékek figyelmen kívül hagyását és az élőlények lelki fejlődésének gátlását."]},
+  {"c": "guru", "q": "Rúpa Gosvámí: hogyan kezeli a nyelv és a gyomor késztetését?", "a": ["Vegetáriánus, az Istennek felajánlott ételeket fogyasztja, és néha böjtöl."]},
+  {"c": "guru", "q": "Rúpa Gosvámí: mit mond a nemi késztetésről?", "a": ["Eltűrése és szabályozása: szerzetesek és családosok egyaránt."]},
+  {"c": "guru", "q": "Mi a siksá-guru első szerepe, és mikor nem ad avatást?", "a": ["Első lépés: olyan siksá-guru, akiben megbízol, aki lelkileg inspirál és segít megtalálni az avató gurut.", "Nem ad avatást a saját lelki tanítómestere evilági jelenléte alatt."]},
+  {"c": "guru", "q": "Miért ne hamarkodd el a guru választását?", "a": ["Az avatás előtt legyen időszak, amelyben ellenőrzöd, tudod-e tartani az avatási fogadalmaidat. Ez hosszú folyamat.", "A meggondolatlanság egész életedben zavaró nehézségeket okozhat."]},
+  {"c": "vizsga", "q": "Mi a jóga fogalmának két alapvető értelmezése?", "a": ["Összekapcsolódás (yuj: kapcsolat, egyesülés).", "Rögzítés, megzabolázás (járom; a test, a beszéd és az elme szabályozása)."]},
+  {"c": "vizsga", "q": "Sorold fel az aṣṭāṅga-yoga nyolc ágát sorrendben!", "a": ["jama, nijama, ászana, pránájáma, pratjáhára, dhárana, dhjána, szamádhi"]},
+  {"c": "vizsga", "q": "Melyik a négy fő jógahagyomány, és miben különböznek a szádhana és szádhja tekintetében?", "a": ["Karma-jóga: önzetlen munka; cél a felszabadulás vagy a bhakti.", "Dzsnyána-jóga: tudás és meditáció; cél a kiszabadulás (mukti).", "Astánga-jóga: a nyolc lépcső; cél a Paramátmá megismerése.", "Bhakti-jóga: kilenc folyamat; cél a tiszta istenszeretet."]},
+  {"c": "vizsga", "q": "Mi a karma-jóga két fejlődési szintje?", "a": ["Szakáma: még vannak anyagi vágyai, de részben lemond a tettei gyümölcséről.", "Niskáma: nincs más vágya, csak az, hogy önzetlenül cselekedjen."]},
+  {"c": "vizsga", "q": "Mi jellemzi a dzsnyána-jóga útját, és milyen szerepe van benne a tudásnak?", "a": ["A tanulmányozás és a meditáció révén az anyag, a lélek és Isten különbségét érti meg a gyakorló.", "A tudás elválasztja az önvalót a testtől; bhakti nélkül Brahmanba olvadás az eredmény."]},
+  {"c": "vizsga", "q": "Mutasd be a jama és a nijama elveket!", "a": ["Jama: ahimszá, szatja, asztéja, brahmacsárja, aparigraha.", "Nijama: saucsa, szantósa, tapasz, szvádhjája, ísvara-pranidhána."]},
+  {"c": "vizsga", "q": "Sorold fel a négy jógahagyomány fő szöveges forrásait!", "a": ["Karma-jóga: karma-kánda, Bhagavad-gítá.", "Dzsnyána-jóga: dzsnyána-kánda.", "Astánga-jóga: Patandzsali Jóga-szútrája.", "Bhakti-jóga: upászana-kánda, Bhagavad-gítá."]},
+  {"c": "vizsga", "q": "Sorold fel és mutasd be a bhakti-jóga kilenc folyamatát!", "a": ["sravanam, kírtanam, szmaranam, páda-szévanam, arcsanam, vandanam, dászjam, szakhjam, átmanivédanam", "A részletes definíciók a bhakti-kártyákon találhatók."]},
+  {"c": "vizsga", "q": "Milyen szerepe van a lelki tanítómesternek?", "a": ["A hiteles tudás átadója, a tanítványi láncolat része.", "Maga is tanítvány, irigység nélkül tanít, és Bg 4.34 szerint alázatos kérdezéssel és szolgálattal vezet az igazsághoz."]},
+  {"c": "vizsga", "q": "Mi a különbség a śikṣā-guru és a dīkṣā-guru között?", "a": ["Siksá-guru: tanít, elindít az úton; lehet több is.", "Dikszá-guru: tanít és avatást ad; általában egy, életre szóló kapcsolat."]}
+];
+
+let deck = [];
+let idx = 0;
+let flipped = false;
+let filter = "all";
+
+const $ = id => document.getElementById(id);
+const card = $("card");
+
+function buildDeck() {
+  deck = CARDS.filter(c => filter === "all" || c.c === filter);
+  idx = 0;
+  flipped = false;
+}
+
+function esc(s) { return s.replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+
+function renderAnswer(parts) {
+  if (parts.length === 1) return `<p class="answer">${esc(parts[0])}</p>`;
+  const [head, ...rest] = parts;
+  if (rest.length === 0) return `<p class="answer">${esc(head)}</p>`;
+  return `<p class="answer">${esc(head)}</p><ul>${rest.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+}
+
+function render() {
+  if (deck.length === 0) {
+    $("qText").textContent = "Nincs kártya ebben a témakörben.";
+    return;
+  }
+  const c = deck[idx];
+  const cat = CATS[c.c];
+  $("icoF").innerHTML = ICONS[c.c];
+  $("icoB").innerHTML = ICONS[c.c];
+  $("catF").textContent = cat;
+  $("catB").textContent = cat;
+  $("qText").textContent = c.q;
+  $("aText").innerHTML = `<h2>${esc(c.q)}</h2>` + renderAnswer(c.a);
+  $("pos").textContent = `${idx + 1} / ${deck.length}`;
+  $("catName").textContent = filter === "all" ? "Mind" : cat;
+  $("bar").style.width = ((idx + 1) / deck.length * 100) + "%";
+  $("prev").disabled = idx === 0;
+  $("next").disabled = idx === deck.length - 1;
+  flipped = false;
+  card.classList.remove("flipped");
+}
+
+function flip() {
+  if (!deck.length) return;
+  flipped = !flipped;
+  card.classList.toggle("flipped", flipped);
+}
+function go(d) {
+  if (!deck.length) return;
+  const n = idx + d;
+  if (n < 0 || n >= deck.length) return;
+  idx = n;
+  render();
+}
+function shuffle() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  idx = 0;
+  render();
+}
+
+let justSwiped = false;
+card.addEventListener("click", () => { if (!justSwiped) flip(); });
+card.addEventListener("keydown", e => {
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); }
+});
+$("flip").addEventListener("click", flip);
+$("prev").addEventListener("click", () => go(-1));
+$("next").addEventListener("click", () => go(1));
+$("shuffle").addEventListener("click", shuffle);
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "BUTTON") return;
+  if (e.key === "ArrowRight") go(1);
+  if (e.key === "ArrowLeft") go(-1);
+});
+
+document.querySelectorAll(".filters button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+    filter = b.dataset.cat;
+    buildDeck();
+    render();
+  });
+});
+
+// Swipe: balra húzás = következő, jobbra húzás = előző (mobilon)
+let touchX = null, touchY = null;
+card.style.touchAction = "pan-y";
+card.addEventListener("touchstart", e => {
+  touchX = e.touches[0].clientX;
+  touchY = e.touches[0].clientY;
+}, { passive: true });
+card.addEventListener("touchend", e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  touchX = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    justSwiped = true;
+    setTimeout(() => { justSwiped = false; }, 350);
+    go(dx < 0 ? 1 : -1);
+  }
+}, { passive: true });
+
+buildDeck();
+render();
+</script>
+</body>
+</html>
