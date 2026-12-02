@@ -4,123 +4,115 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jóga-hagyományok · kártyák</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #ffffff;
+    --bg: #ffffff;
     --ink: #111111;
+    --mute: #5c5c5c;
     --line: #111111;
-    --mute: #6b6b6b;
-    --hair: #d9d9d9;
-    --safe-top: env(safe-area-inset-top, 0px);
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --paper: #ffffff; --ink: #111111; --line: #111111; --mute: #6b6b6b; --hair: #d9d9d9;
-    }
+    --font: "Nunito", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body {
     margin: 0;
-    background: var(--paper);
+    background: var(--bg);
     color: var(--ink);
-    font-family: Georgia, "Times New Roman", serif;
-    line-height: 1.5;
-    padding: var(--safe-top) 0 var(--safe-bottom);
+    font-family: var(--font);
+    font-size: 18px;
+    line-height: 1.55;
+    padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    justify-content: center;
   }
   .wrap {
     width: 100%;
-    max-width: 460px;
-    padding: 28px 22px 32px;
+    max-width: 480px;
+    padding: 24px 20px 28px;
     display: flex;
     flex-direction: column;
-    flex: 1;
+    min-height: 100%;
   }
-  header h1 {
-    font-weight: normal;
+  h1 {
     font-size: 26px;
-    margin: 0 0 4px;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.2;
   }
-  header p { margin: 0; color: var(--mute); font-size: 15px; }
+  .sub { margin: 4px 0 0; color: var(--mute); font-size: 16px; }
 
-  .filters {
-    display: flex; flex-wrap: wrap; gap: 6px 14px;
-    margin: 22px 0 0; padding: 0; list-style: none;
-    font-size: 14px;
+  .meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 22px; font-size: 15px; color: var(--mute);
   }
-  .filters button {
-    background: none; border: 0; padding: 4px 0; cursor: pointer;
-    color: var(--mute); font: inherit;
-    border-bottom: 1px solid transparent;
-  }
-  .filters button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
-
   .progress {
-    margin: 22px 0 0; height: 1px; background: var(--hair); position: relative;
+    margin-top: 8px; height: 3px; background: #e6e6e6; position: relative;
   }
   .progress span {
-    position: absolute; left: 0; top: 0; height: 1px; background: var(--ink);
+    position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink);
     transition: width .3s ease;
   }
-  .count { margin: 8px 0 0; font-size: 13px; color: var(--mute); display: flex; justify-content: space-between; }
 
   .stage {
-    margin: 18px 0 0;
+    margin-top: 18px;
     perspective: 1400px;
     flex: 1;
-    min-height: 330px;
+    min-height: 340px;
     position: relative;
   }
   .card {
     position: absolute; inset: 0;
-    border: 1px solid var(--line);
     transform-style: preserve-3d;
-    transition: transform .45s ease;
+    transition: transform .5s ease;
     cursor: pointer;
+    outline: none;
   }
-  .card.flipped { transform: rotateX(180deg); }
+  .card.flipped { transform: rotateY(180deg); }
   .face {
     position: absolute; inset: 0;
     backface-visibility: hidden; -webkit-backface-visibility: hidden;
-    padding: 22px 22px 20px;
+    background: var(--bg);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 26px 22px;
     display: flex; flex-direction: column;
     overflow-y: auto;
   }
-  .face.back { transform: rotateX(180deg); }
-  .face-top { display: flex; align-items: center; gap: 10px; color: var(--mute); font-size: 13px; }
-  .face-top svg { width: 30px; height: 30px; flex: none; }
+  .face.back { transform: rotateY(180deg); }
+  .label { font-size: 14px; font-weight: 700; color: var(--mute); }
   .face h2 {
-    font-weight: normal; font-size: 22px; line-height: 1.3;
-    margin: 22px 0 0;
+    font-size: 26px; font-weight: 700; line-height: 1.3;
+    margin: 12px 0 0;
   }
-  .face .hint { margin-top: auto; font-size: 13px; color: var(--mute); padding-top: 14px; }
-  .face ul { margin: 14px 0 0; padding-left: 18px; font-size: 16px; }
-  .face ul li { margin-bottom: 8px; }
-  .face p.answer { margin: 14px 0 0; font-size: 16px; }
-  .face.back h2 { font-size: 17px; color: var(--mute); margin-top: 18px; }
+  .back .q { font-size: 16px; font-weight: 600; color: var(--mute); margin: 0; }
+  .back p { margin: 14px 0 0; font-size: 19px; }
+  .back ul { margin: 14px 0 0; padding-left: 22px; font-size: 18px; }
+  .back li { margin-bottom: 8px; }
+  .hint { margin-top: auto; padding-top: 14px; font-size: 15px; color: var(--mute); }
 
   .controls {
     display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
-    margin-top: 18px;
+    margin-top: 22px;
   }
   .btn {
-    font: inherit; font-size: 15px;
-    background: var(--paper); color: var(--ink);
-    border: 1px solid var(--line);
-    padding: 12px 6px; cursor: pointer;
-    border-radius: 0;
+    font-family: var(--font);
+    font-size: 17px; font-weight: 700;
+    background: var(--bg); color: var(--ink);
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 6px;
+    cursor: pointer;
   }
-  .btn:hover { background: var(--ink); color: var(--paper); }
-  .btn:disabled { opacity: .35; cursor: default; }
-  .btn:disabled:hover { background: var(--paper); color: var(--ink); }
-  .row2 { display: flex; justify-content: center; margin-top: 12px; }
-  .link { background: none; border: 0; font: inherit; font-size: 14px; color: var(--mute); cursor: pointer; padding: 6px; text-decoration: underline; text-underline-offset: 3px; }
-
+  .btn.primary { background: var(--ink); color: var(--bg); }
+  .btn:disabled { opacity: .3; cursor: default; }
+  .row2 { display: flex; justify-content: center; margin-top: 14px; }
+  .link {
+    background: none; border: 0; font-family: var(--font); font-weight: 600;
+    font-size: 16px; color: var(--mute); cursor: pointer; padding: 6px 10px;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -130,43 +122,33 @@
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>Jóga-hagyományok</h1>
-    <p>Tanulókártyák az előadás anyagából</p>
-  </header>
+  <h1>Jóga-hagyományok</h1>
+  <p class="sub">Tanulókártyák az előadás anyagából</p>
 
-  <div class="filters" role="group" aria-label="Témakör">
-    <button data-cat="all" aria-pressed="true">Mind</button>
-    <button data-cat="alap" aria-pressed="false">Alapok</button>
-    <button data-cat="vedak" aria-pressed="false">Védák</button>
-    <button data-cat="irany" aria-pressed="false">Irányzatok</button>
-    <button data-cat="jama" aria-pressed="false">Jama–nijama</button>
-    <button data-cat="bhakti" aria-pressed="false">Bhakti</button>
-    <button data-cat="guru" aria-pressed="false">Guru</button>
-    <button data-cat="vizsga" aria-pressed="false">Vizsga</button>
+  <div class="meta">
+    <span id="pos"></span>
+    <span id="catName"></span>
   </div>
-
   <div class="progress" aria-hidden="true"><span id="bar"></span></div>
-  <div class="count"><span id="pos"></span><span id="catName"></span></div>
 
   <div class="stage">
     <div class="card" id="card" tabindex="0" role="button" aria-label="Kártya megfordítása">
       <div class="face front">
-        <div class="face-top"><span id="icoF"></span><span id="catF"></span></div>
+        <div class="label" id="catF"></div>
         <h2 id="qText"></h2>
-        <div class="hint">Kattints, vagy nyomj szóközt a válaszhoz</div>
+        <div class="hint">Koppints a válaszért</div>
       </div>
       <div class="face back">
-        <div class="face-top"><span id="icoB"></span><span id="catB"></span></div>
+        <div class="label" id="catB"></div>
         <div id="aText"></div>
       </div>
     </div>
   </div>
 
   <div class="controls">
-    <button class="btn" id="prev">Előző</button>
-    <button class="btn" id="flip">Fordítás</button>
-    <button class="btn" id="next">Következő</button>
+    <button class="btn" id="prev">Vissza</button>
+    <button class="btn primary" id="flip">Fordítás</button>
+    <button class="btn" id="next">Tovább</button>
   </div>
   <div class="row2">
     <button class="link" id="shuffle">Keverés</button>
@@ -174,41 +156,27 @@
 </div>
 
 <script>
-const ICONS = {
-  alap: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="2"/></svg>',
-  vedak: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 8c4-2 8-2 12 1 4-3 8-3 12-1v17c-4-2-8-2-12 1-4-3-8-3-12-1z"/><path d="M16 9v17"/></svg>',
-  irany: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5 22a11 11 0 0 1 22 0"/><path d="M9 22a7 7 0 0 1 14 0"/><path d="M13 22a3 3 0 0 1 6 0"/></svg>',
-  jama: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><polygon points="16,4 27,10 27,22 16,28 5,22 5,10"/><line x1="16" y1="4" x2="16" y2="28"/></svg>',
-  bhakti: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M16 26c-6-2-9-8-9-13 3 1 6 4 9 8 3-4 6-7 9-8 0 5-3 11-9 13z"/><path d="M16 26v-8"/></svg>',
-  vizsga: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="7" y="5" width="18" height="22"/><path d="M11 12h10M11 17h10M11 22h6"/></svg>',
-  guru: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 6h8l2 10h-12z"/><path d="M11 16h10"/><path d="M16 16v8"/><path d="M11 24h10"/></svg>'
-};
 const CATS = {
   alap: "Alapok", vedak: "Védák", irany: "Irányzatok",
   jama: "Jama–nijama", bhakti: "Bhakti", guru: "Guru", vizsga: "Vizsga"
 };
 
-// Tartalom: az előadás diái alapján. A válasz tömb esetén felsorolás.
 const CARDS = [
   { c:"alap", q:"Mit jelent a yuj gyök?", a:["összekapcsolódás, egyesülés","rögzítés, járom, megzabolázás"] },
   { c:"alap", q:"Mi a jóga általános definíciója?", a:["A test, a beszéd és az elme szabályozásán keresztül megismerni: saját önvalónkat, Istent és a kettejük kapcsolatát."] },
   { c:"alap", q:"Milyen három aspektusa van a jógának?", a:["testi","mentális","transzcendentális (lelki, nem anyagi)"] },
-  { c:"alap", q:"Mi a három alappillér?", a:["tapaḥ: lemondás és vezeklés","svādhyāya: az önvaló tanulmányozása","īśvara-praṇidhāna: odaadás Istennek"] },
   { c:"alap", q:"Mi a szádhana?", a:["A rendszeres gyakorlat, az eszköz."] },
   { c:"alap", q:"Mi a szádhja?", a:["Az elérendő cél."] },
   { c:"alap", q:"Mi a jóga transzcendentális eredménye?", a:["Az igazi önvaló megismerése, az Istennel való szeretetteljes kapcsolat."] },
 
-  { c:"vedak", q:"Mi a karma-kánda?", a:["A rituális, anyagi eredményt adó előírások része. Nem jógafolyamat, a védikus hitet alapozza meg."] },
-  { c:"vedak", q:"Mi a dzsnyána-kánda?", a:["A transzcendentális tudás része: az anyag és a lélek különbségének, Isten létezésének megértése."] },
-  { c:"vedak", q:"Mi az upászana-kánda?", a:["Isten imádatával és szolgálatával foglalkozik. A bhakti-jóga alapja."] },
+  { c:"vedak", q:"Karma-kánda (gyümölcsöző és jámbor cselekedetek)", a:["Folyamat: jámbor cselekedetek, áldozatok; nincs jóga-folyamat", "Motiváció: anyagi élvezet", "Filozófia: nincs („csali”)", "Eredmény: anyagi szempontból kedvező újjászületés"] },
+  { c:"vedak", q:"Dzsnyána-kánda (transzcendentális tudás)", a:["Folyamat: dzsnyána-jóga", "Motiváció: a szenvedés megszüntetése, az anyagi létből való kiszabadulás", "Filozófia: Nyája (logika), Vaisesika (atomelmélet), Szánkhja (elemző tan), Jóga (astánga)", "Eredmény: az anyag és a transzcendens közötti különbség megértése; a végső forrás (Isten) létezésének megértése"] },
+  { c:"vedak", q:"Upászana-kánda (a Legfelsőbb Úr imádata)", a:["Folyamat: karma-jóga, bhakti-jóga", "Motiváció: felszabadulás, Isten imádata", "Filozófia: Karma-mímámsza, Védánta", "Eredmény: felszabadulás (br), bhakti-jóga, tiszta istenszeretet, szvarúpa"] },
   { c:"vedak", q:"Hány fejezetből áll Patandzsali Jóga-szútrája?", a:["Négy:","az elme kontrollja","a célhoz vezető eszközök","a jógával elérhető képességek","a felszabadulás"] },
 
   { c:"irany", q:"Melyik a négy fő jógahagyomány?", a:["karma-jóga","dzsnyána-jóga","astánga-jóga","bhakti-jóga"] },
-  { c:"irany", q:"Karma-jóga: mi a szádhana, a szádhja és a motiváció?", a:["Szádhana: önzetlen, kötelességből végzett munka.","Szádhja: felszabadulás, illetve bhakti.","Motiváció: kötelességérzet és Isten öröme."] },
   { c:"irany", q:"Mi a szakáma és a niskáma karma-jóga közötti különbség?", a:["Szakáma: még vannak anyagi vágyak, de részben lemond a tettei gyümölcséről.","Niskáma: nincs más vágya, csak az, hogy önzetlenül cselekedjen."] },
-  { c:"irany", q:"Dzsnyána-jóga: mi az alapelv és mi a cél?", a:["Alapelv: aham brahmāsmi (lélek vagyok, és megértem, hogy minden forrása Isten).","Cél: kiszabadulás, mukti.","Bhakti nélkül a Brahmanba való beleolvadás az eredmény."] },
   { c:"irany", q:"Hány lépcsőfokból áll az astánga-jóga?", a:["Nyolc:","jama, nijama, ászana, pránájáma, pratjáhára, dhárana, dhjána, szamádhi"] },
-  { c:"irany", q:"Mi a bhakti-jóga szádhja?", a:["Tiszta istenszeretet (prīti) és kapcsolat Bhagavánnal."] },
 
   { c:"jama", q:"Sorold fel a jama elveket!", a:["ahimszá, szatja, asztéja, brahmacsárja, aparigraha"] },
   { c:"jama", q:"Sorold fel a nijama elveket!", a:["saucsa, szantósa, tapasz, szvádhjája, ísvara-pranidhána"] },
@@ -301,47 +269,46 @@ const CARDS = [
   {"c": "vizsga", "q": "Sorold fel a négy jógahagyomány fő szöveges forrásait!", "a": ["Karma-jóga: karma-kánda, Bhagavad-gítá.", "Dzsnyána-jóga: dzsnyána-kánda.", "Astánga-jóga: Patandzsali Jóga-szútrája.", "Bhakti-jóga: upászana-kánda, Bhagavad-gítá."]},
   {"c": "vizsga", "q": "Sorold fel és mutasd be a bhakti-jóga kilenc folyamatát!", "a": ["sravanam, kírtanam, szmaranam, páda-szévanam, arcsanam, vandanam, dászjam, szakhjam, átmanivédanam", "A részletes definíciók a bhakti-kártyákon találhatók."]},
   {"c": "vizsga", "q": "Milyen szerepe van a lelki tanítómesternek?", "a": ["A hiteles tudás átadója, a tanítványi láncolat része.", "Maga is tanítvány, irigység nélkül tanít, és Bg 4.34 szerint alázatos kérdezéssel és szolgálattal vezet az igazsághoz."]},
-  {"c": "vizsga", "q": "Mi a különbség a śikṣā-guru és a dīkṣā-guru között?", "a": ["Siksá-guru: tanít, elindít az úton; lehet több is.", "Dikszá-guru: tanít és avatást ad; általában egy, életre szóló kapcsolat."]}
+  {"c": "vizsga", "q": "Mi a különbség a śikṣā-guru és a dīkṣā-guru között?", "a": ["Siksá-guru: tanít, elindít az úton; lehet több is.", "Dikszá-guru: tanít és avatást ad; általában egy, életre szóló kapcsolat."]},
+  { c:"irany", q:"A négy jógahagyomány hasonlósága", a:["Közös cél: az önmegvalósítás, a lélek és Isten megismerése.", "Mindegyikben jelen van a lemondás (tapaḥ), az önvaló tanulmányozása (svādhyāya) és az Isten iránti odaadás (īśvara-praṇidhāna), csak más-más mértékben.", "Ugyanannak az útnak (jóga-létra) különböző fokai, amelyek végső soron a bhakti-jógában csúcsosodnak ki."] },
+  { c:"irany", q:"Karma-jóga", a:["Eszköz: önzetlen, kötelességből végzett tettek, lemondás a gyümölcsről", "Cél: felszabadulás, illetve a bhakti-jóga", "Motiváció: kötelességérzet és Isten öröme", "tapaḥ (lemondás): a tettek gyümölcseiről való lemondás", "svādhyāya (transzcendentális tudás): transzcendentális tudás szükséges, hogy jógáról lehessen szó", "īśvara-praṇidhāna (Isten iránti odaadás): bizonyos odaadásról már beszélhetünk, de a kötelességérzet motiválja"] },
+  { c:"irany", q:"Dzsnyána-jóga", a:["Eszköz: transzcendentális tudás tanulmányozása, meditáció (anyag–lélek)", "Cél: felszabadulás; bhakti nélkül beleolvadás a Brahmanba", "Alapelv: aham brahmāsmi (lélek vagyok, és megértem, hogy minden forrása Isten)", "Motiváció: az anyagi szenvedés megszüntetése", "tapaḥ (lemondás): kevesebb ragaszkodás, mint a karma-yogīnak; már valóban lemondott életet él", "svādhyāya (transzcendentális tudás): a tudás tanulmányozása és az arról szóló meditáció révén érti meg az anyag és a transzcendens különbségét", "īśvara-praṇidhāna (Isten iránti odaadás): kevesebb, mint a karma-yogīnak, mert nem végez felajánlást a Legfelsőbbnek"] },
+  { c:"irany", q:"Astánga-jóga", a:["Eszköz: a nyolc lépcsőfok gyakorlása, meditáció", "Cél: a Felsőlélek (Paramátmá) megismerése, felszabadulás", "Motiváció: a Felsőlélek szemlélése és szolgálata", "tapaḥ (lemondás): hasonló a jñāna-yogéhoz, sőt több is; nem a Legfelsőbbel való eggyé válást célozza, hanem a különálló Felsőlélek szolgálatát", "svādhyāya (transzcendentális tudás): ugyanaz a mérték, mint a jñāna-yogīnál, de fejlettebb tanulmányozás; tudatában van a szívben lakozó Felsőlélek formájának (dualizmus elve)", "īśvara-praṇidhāna (Isten iránti odaadás): több, mint a jñāna- vagy karma-yogīnál, az önvalót az Úrnak ajánlja, a motiváció mégis a felszabadulásra való vágy"] },
+  { c:"irany", q:"Bhakti-jóga", a:["Eszköz: odaadó szolgálat, kilenc folyamat, a Szent Nevek éneklése", "Cél: tiszta istenszeretet (prīti), kapcsolat Bhagavánnal", "Motiváció: teljes szeretet, az Úr örömének szolgálata", "tapaḥ (lemondás): mindent az Úr tulajdonának tekint és az Ő szolgálatában használ, lemondása teljes", "svādhyāya (transzcendentális tudás): Kṛṣṇa közvetlen tanításaival foglalkozik, a transzcendentális tudás tökéletes szintjét alkalmazza", "īśvara-praṇidhāna (Isten iránti odaadás): odaadása teljes, mert szolgálatának kizárólagos motivációja, hogy örömet szerezzen az Úrnak"] },
 ];
+
 
 let deck = [];
 let idx = 0;
 let flipped = false;
-let filter = "all";
 
 const $ = id => document.getElementById(id);
 const card = $("card");
 
+function esc(s) { return s.replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+
 function buildDeck() {
-  deck = CARDS.filter(c => filter === "all" || c.c === filter);
+  deck = CARDS.slice();
   idx = 0;
   flipped = false;
 }
 
-function esc(s) { return s.replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
-
 function renderAnswer(parts) {
-  if (parts.length === 1) return `<p class="answer">${esc(parts[0])}</p>`;
+  if (parts.length === 1) return `<p>${esc(parts[0])}</p>`;
   const [head, ...rest] = parts;
-  if (rest.length === 0) return `<p class="answer">${esc(head)}</p>`;
-  return `<p class="answer">${esc(head)}</p><ul>${rest.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  return `<p>${esc(head)}</p><ul>${rest.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
 }
 
 function render() {
-  if (deck.length === 0) {
-    $("qText").textContent = "Nincs kártya ebben a témakörben.";
-    return;
-  }
+  if (deck.length === 0) { $("qText").textContent = "Nincs kártya."; return; }
   const c = deck[idx];
   const cat = CATS[c.c];
-  $("icoF").innerHTML = ICONS[c.c];
-  $("icoB").innerHTML = ICONS[c.c];
   $("catF").textContent = cat;
   $("catB").textContent = cat;
   $("qText").textContent = c.q;
-  $("aText").innerHTML = `<h2>${esc(c.q)}</h2>` + renderAnswer(c.a);
+  $("aText").innerHTML = `<p class="q">${esc(c.q)}</p>` + renderAnswer(c.a);
   $("pos").textContent = `${idx + 1} / ${deck.length}`;
-  $("catName").textContent = filter === "all" ? "Mind" : cat;
+  $("catName").textContent = "";
   $("bar").style.width = ((idx + 1) / deck.length * 100) + "%";
   $("prev").disabled = idx === 0;
   $("next").disabled = idx === deck.length - 1;
@@ -355,7 +322,6 @@ function flip() {
   card.classList.toggle("flipped", flipped);
 }
 function go(d) {
-  if (!deck.length) return;
   const n = idx + d;
   if (n < 0 || n >= deck.length) return;
   idx = n;
@@ -386,17 +352,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") go(-1);
 });
 
-document.querySelectorAll(".filters button").forEach(b => {
-  b.addEventListener("click", () => {
-    document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", "false"));
-    b.setAttribute("aria-pressed", "true");
-    filter = b.dataset.cat;
-    buildDeck();
-    render();
-  });
-});
-
-// Swipe: balra húzás = következő, jobbra húzás = előző (mobilon)
+// Swipe on mobile: left = next, right = previous
 let touchX = null, touchY = null;
 card.style.touchAction = "pan-y";
 card.addEventListener("touchstart", e => {
