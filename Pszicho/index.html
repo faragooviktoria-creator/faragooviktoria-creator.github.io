@@ -207,9 +207,9 @@ function render(enter) {
   slot.appendChild(card);
   stage.appendChild(slot);
   if (enter && slot.animate) {
-    slot.animate([{ transform: 'translateX(' + enter * 90 + 'px)', opacity: 0 },
+    slot.animate([{ transform: 'translateX(' + enter * 36 + 'px)', opacity: 0 },
                   { transform: 'translateX(0)', opacity: 1 }],
-                 { duration: 180, easing: 'ease-out' });
+                 { duration: 150, easing: 'ease-out' });
   }
 }
 
@@ -222,8 +222,8 @@ function go(d, fromX) {
   const finish = () => { idx += d; flipped = false; render(d); busy = false; };
   if (old && old.animate) {
     old.animate([{ transform: 'translateX(' + (fromX || 0) + 'px)', opacity: 1 },
-                 { transform: 'translateX(' + (-d * 90) + 'px)', opacity: 0 }],
-                { duration: 160, easing: 'ease-in' }).onfinish = finish;
+                 { transform: 'translateX(' + (-d * 36) + 'px)', opacity: 0 }],
+                { duration: 110, easing: 'ease-out' }).onfinish = finish;
   } else finish();
   return true;
 }
